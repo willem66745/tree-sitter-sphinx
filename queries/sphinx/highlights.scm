@@ -1,0 +1,122 @@
+; Syntax highlighting for tree-sitter-sphinx.
+;
+; Node names are shared with reStructuredText; the directive/role name lists
+; come from the docutils reference:
+;   https://docutils.sourceforge.io/docs/ref/rst/directives.html
+;   https://docutils.sourceforge.io/docs/ref/rst/roles.html
+
+; Punctuation / markup
+[
+  ".."
+  "|"
+  "--"
+  "__"
+  ":"
+  "::"
+  (transition)
+] @punctuation.special
+
+"bullet" @markup.list
+
+; Sections & titles
+[
+  (title)
+  "adornment"
+] @markup.heading
+
+; Directives
+(directive
+  name: (type) @function)
+
+(directive
+  body: (body
+    (arguments) @variable.parameter))
+
+((directive
+   name: (type) @keyword.import)
+ (#eq? @keyword.import "include"))
+
+(directive
+  name: (type) @function.builtin
+  (#any-of? @function.builtin
+    "attention" "caution" "danger" "error" "hint" "important" "note" "tip"
+    "warning" "admonition" "image" "figure" "topic" "sidebar" "line-block"
+    "parsed-literal" "code" "code-block" "sourcecode" "math" "rubric" "epigraph"
+    "highlights" "pull-quote" "compound" "container" "table" "csv-table"
+    "list-table" "contents" "sectnum" "section-numbering" "header" "footer"
+    "target-notes" "meta" "replace" "unicode" "date" "raw" "class" "role"
+    "default-role" "title"
+    ; Common Sphinx directives
+    "toctree" "versionadded" "versionchanged" "deprecated" "seealso" "glossary"
+    "index" "centered" "highlight" "literalinclude" "autoclass" "autofunction"
+    "automodule" "automethod" "autodata"))
+
+; Field lists (directive options and document fields)
+(field
+  (field_name) @constant)
+
+; Blocks
+[
+  (literal_block)
+  (line_block)
+] @markup.raw.block
+
+(block_quote
+  (attribution)? @markup.italic) @markup.quote
+
+; Targets, footnotes, citations, substitutions
+(substitution_definition
+  name: (substitution) @constant)
+
+(footnote
+  name: (label) @constant)
+
+(citation
+  name: (label) @constant)
+
+(target
+  name: (name)? @markup.link.label
+  link: (_)? @markup.link)
+
+; Definition lists
+(list_item
+  (term) @markup.strong
+  (classifier)? @markup.italic)
+
+; Inline markup
+(emphasis) @markup.italic
+
+(strong) @markup.strong
+
+(standalone_hyperlink) @string.special.url
+
+(role) @function
+
+((role) @function.builtin
+  (#any-of? @function.builtin
+    ":emphasis:" ":literal:" ":code:" ":math:" ":pep-reference:" ":PEP:"
+    ":rfc-reference:" ":RFC:" ":strong:" ":subscript:" ":sub:" ":superscript:"
+    ":sup:" ":title-reference:" ":title:" ":t:" ":raw:"
+    ; Common Sphinx roles
+    ":ref:" ":doc:" ":mod:" ":func:" ":class:" ":meth:" ":attr:" ":data:"
+    ":exc:" ":obj:" ":term:" ":download:" ":command:" ":file:" ":kbd:"
+    ":menuselection:" ":guilabel:" ":abbr:" ":samp:"))
+
+[
+  "interpreted_text"
+  (literal)
+] @markup.raw
+
+[
+  (inline_target)
+  (substitution_reference)
+  (footnote_reference)
+  (citation_reference)
+  (reference)
+] @markup.link
+
+; Comments
+(comment) @comment
+
+(comment
+  "..") @comment

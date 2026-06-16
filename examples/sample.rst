@@ -1,0 +1,40 @@
+Welcome
+=======
+
+A paragraph with a :ref:`cross reference` and ``inline literal``, plus
+*emphasis* and **strong** text.
+
+.. note::
+
+   This is a Sphinx admonition.
+
+.. code-block:: python
+   :linenos:
+
+   def hello(name):
+       return f"Hello {name}"
+
+.. code-block:: c
+
+   int main(void) {
+       return 0;
+   }
+
+.. math::
+
+   E = mc^2
+
+.. toctree::
+   :maxdepth: 2
+
+   intro
+   usage
+
+Lists
+-----
+
+* bullet one
+* bullet two
+
+#. ordered one
+#. ordered two
