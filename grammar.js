@@ -89,7 +89,12 @@ export default grammar({
     $.__whitespace,
   ],
 
-  conflicts: $ => [],
+  conflicts: $ => [
+    // A blank line after a list item is ambiguous until the next line is seen:
+    // it either continues a loose list (another item) or ends the list.
+    [$.bullet_list],
+    [$.enumerated_list],
+  ],
 
   supertypes: $ => [
     $._list,
@@ -231,8 +236,13 @@ export default grammar({
     - Two
 
     */
-    bullet_list: $ => repeat1(
+    bullet_list: $ => seq(
       alias($._bullet_list_item, $.list_item),
+      repeat(seq(
+        // A blank line between items makes a "loose" list; it stays one list.
+        optional($._blankline),
+        alias($._bullet_list_item, $.list_item),
+      )),
     ),
 
     _bullet_list_item: $ => seq(
@@ -251,8 +261,13 @@ export default grammar({
     2. Two
 
     */
-    enumerated_list: $ => repeat1(
+    enumerated_list: $ => seq(
       alias($._numeric_list_item, $.list_item),
+      repeat(seq(
+        // A blank line between items makes a "loose" list; it stays one list.
+        optional($._blankline),
+        alias($._numeric_list_item, $.list_item),
+      )),
     ),
 
     _numeric_list_item: $ => seq(

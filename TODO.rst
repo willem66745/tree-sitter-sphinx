@@ -42,7 +42,6 @@ Phase 2 — close grammar gaps
 
 Known limitations inherited from the upstream grammar:
 
-- [ ] Blank lines between list items.
 - [ ] Nested line blocks.
 - [ ] Option lists.
 - [ ] Citation / footnote reference refactor.

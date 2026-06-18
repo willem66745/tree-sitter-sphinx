@@ -139,3 +139,49 @@ Some text:
       (body (paragraph (strong))))
     (list_item
       (body (paragraph (interpreted_text))))))
+
+==========
+Loose list
+==========
+
+- One
+
+- Two
+
+1. First
+
+2. Second
+
+---
+
+(document
+  (bullet_list
+    (list_item
+      (body (paragraph)))
+    (list_item
+      (body (paragraph))))
+  (enumerated_list
+    (list_item
+      (body (paragraph)))
+    (list_item
+      (body (paragraph)))))
+
+==============================
+Loose list followed by content
+==============================
+
+- One
+
+- Two
+
+A trailing paragraph.
+
+---
+
+(document
+  (bullet_list
+    (list_item
+      (body (paragraph)))
+    (list_item
+      (body (paragraph))))
+  (paragraph))
