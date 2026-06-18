@@ -25,6 +25,13 @@ A paragraph with a :ref:`cross reference` and ``inline literal``, plus
 
    E = mc^2
 
+.. py:function:: spam(eggs)
+
+   A domain-qualified directive.
+
+.. versionadded:: 2.0
+   The *spam* parameter.
+
 .. toctree::
    :maxdepth: 2
 

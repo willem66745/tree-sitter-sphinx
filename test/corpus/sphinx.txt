@@ -52,3 +52,20 @@ Admonition directive
     name: (type)
     body: (body
       (content))))
+
+==================
+Domain-qualified directive
+==================
+
+.. py:function:: spam(eggs)
+
+   Description.
+
+---
+
+(document
+  (directive
+    name: (type)
+    body: (body
+      (arguments)
+      (content))))

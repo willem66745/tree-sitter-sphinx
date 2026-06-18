@@ -34,8 +34,6 @@ Phase 0 — bootstrap (done)
 Phase 1 — Sphinx roles & directives
 ===================================
 
-- [ ] Recognise more Sphinx directives (``automodule``, ``autoclass``,
-  ``literalinclude``, ``versionadded``, ``deprecated``, ``seealso`` …).
 - [ ] Polish ``math`` injection (block + inline) and verify nested injections.
 - [ ] Highlight tests (``test/highlight/``) so query regressions are caught.
 

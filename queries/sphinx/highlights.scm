@@ -47,9 +47,20 @@
     "target-notes" "meta" "replace" "unicode" "date" "raw" "class" "role"
     "default-role" "title"
     ; Common Sphinx directives
-    "toctree" "versionadded" "versionchanged" "deprecated" "seealso" "glossary"
-    "index" "centered" "highlight" "literalinclude" "autoclass" "autofunction"
-    "automodule" "automethod" "autodata"))
+    "toctree" "versionadded" "versionchanged" "versionremoved" "deprecated"
+    "seealso" "glossary" "index" "centered" "highlight" "literalinclude"
+    "autoclass" "autofunction" "automodule" "automethod" "autodata"
+    "autosummary" "autoattribute" "autoexception" "autodecorator" "autoproperty"
+    "module" "currentmodule" "option" "envvar" "cmdoption" "confval"
+    "productionlist" "only" "ifconfig" "tabularcolumns" "hlist" "acks"))
+
+; Domain-qualified directives (.. py:function::, .. cpp:class::, .. c:member::,
+; .. js:method::, .. rst:directive::, .. std:option::, …). The scanner keeps
+; `domain:name` as one directive-name token, so match the whole token by domain
+; prefix. Unlike roles, directive names carry no surrounding colons.
+(directive
+  name: (type) @function.builtin
+  (#match? @function.builtin "^(py|c|cpp|js|rst|std):[A-Za-z][A-Za-z0-9_-]*(:[A-Za-z][A-Za-z0-9_-]*)?$"))
 
 ; Field lists (directive options and document fields)
 (field
