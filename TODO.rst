@@ -34,7 +34,6 @@ Phase 0 — bootstrap (done)
 Phase 1 — Sphinx roles & directives
 ===================================
 
-- [ ] Polish ``math`` injection (block + inline) and verify nested injections.
 - [ ] Highlight tests (``test/highlight/``) so query regressions are caught.
 
 
@@ -48,6 +47,10 @@ Known limitations inherited from the upstream grammar:
 - [ ] Option lists.
 - [ ] Citation / footnote reference refactor.
 - [ ] Definition list with classifiers separated by a blank line.
+- [ ] Directives/roles nested inside another directive's *content* are not
+  re-parsed (the content is an opaque indented text block), so their injections
+  and highlights don't fire. Math/code in body contexts (list items, sections,
+  block quotes) parse fine; only directive-in-directive-content is affected.
 
 
 Phase 3 — Sphinx-specific syntax

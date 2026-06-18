@@ -1,0 +1,97 @@
+==================
+Math directive, content form
+==================
+
+.. math::
+
+   E = mc^2
+
+---
+
+(document
+  (directive
+    name: (type)
+    body: (body
+      (content))))
+
+==================
+Math directive, argument form
+==================
+
+.. math:: E = mc^2
+
+---
+
+(document
+  (directive
+    name: (type)
+    body: (body
+      (arguments))))
+
+==================
+Math directive, argument form with label option
+==================
+
+.. math:: y = 2
+   :label: eq1
+
+---
+
+(document
+  (directive
+    name: (type)
+    body: (body
+      (arguments)
+      (options
+        (field
+          (field_name)
+          (field_body
+            (paragraph)))))))
+
+==================
+Inline math role, prefix form
+==================
+
+Inline :math:`\alpha` here.
+
+---
+
+(document
+  (paragraph
+    (interpreted_text
+      (role))))
+
+==================
+Inline math role, suffix form
+==================
+
+Inline `\alpha`:math: here.
+
+---
+
+(document
+  (paragraph
+    (interpreted_text
+      (role))))
+
+==================
+Math directive nested in a list item
+==================
+
+- item:
+
+  .. math::
+
+     x^2
+
+---
+
+(document
+  (bullet_list
+    (list_item
+      (body
+        (paragraph)
+        (directive
+          name: (type)
+          body: (body
+            (content)))))))

@@ -28,7 +28,18 @@
  (#eq? @_type "math")
  (#set! injection.language "latex"))
 
-; Inline `:math:` role content is LaTeX (prefix and suffix forms).
+; `.. math:: <equation>` — the single-line argument form is also LaTeX. This is a
+; separate pattern because the content form has no `arguments` and the argument
+; form has no `content`; only the matching one fires.
+((directive
+   name: (type) @_type
+   body: (body
+     (arguments) @injection.content))
+ (#eq? @_type "math")
+ (#set! injection.language "latex"))
+
+; Inline `:math:` role content is LaTeX — prefix (`:math:`x``) and suffix
+; (``x`:math:`) forms are both covered.
 ((interpreted_text
    (role) @_role
    "interpreted_text" @injection.content)

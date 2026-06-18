@@ -25,6 +25,18 @@ A paragraph with a :ref:`cross reference` and ``inline literal``, plus
 
    E = mc^2
 
+Inline math like :math:`\alpha + \beta` appears mid-paragraph, and the
+single-line argument form is :math:`x` shown below.
+
+.. math:: a^2 + b^2 = c^2
+   :label: pythagoras
+
+* a list item with embedded math:
+
+  .. math::
+
+     \sum_{i=1}^{n} i = \frac{n(n+1)}{2}
+
 .. py:function:: spam(eggs)
 
    A domain-qualified directive.
