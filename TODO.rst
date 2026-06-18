@@ -34,7 +34,7 @@ Phase 0 — bootstrap (done)
 Phase 1 — Sphinx roles & directives
 ===================================
 
-- [ ] Highlight tests (``test/highlight/``) so query regressions are caught.
+(complete)
 
 
 Phase 2 — close grammar gaps

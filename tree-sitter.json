@@ -10,7 +10,9 @@
         "rst"
       ],
       "injection-regex": "^sphinx$",
-      "class-name": "TreeSitterSphinx"
+      "class-name": "TreeSitterSphinx",
+      "highlights": "queries/sphinx/highlights.scm",
+      "injections": "queries/sphinx/injections.scm"
     }
   ],
   "metadata": {
