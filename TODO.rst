@@ -34,8 +34,6 @@ Phase 0 — bootstrap (done)
 Phase 1 — Sphinx roles & directives
 ===================================
 
-- [ ] Flesh out highlighting for Sphinx roles/domains: ``:ref:``, ``:doc:``,
-  ``:py:func:``, ``:py:class:``, ``:cpp:*``, ``:c:*``, etc.
 - [ ] Recognise more Sphinx directives (``automodule``, ``autoclass``,
   ``literalinclude``, ``versionadded``, ``deprecated``, ``seealso`` …).
 - [ ] Polish ``math`` injection (block + inline) and verify nested injections.

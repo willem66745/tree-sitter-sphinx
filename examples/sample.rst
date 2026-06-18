@@ -2,7 +2,8 @@ Welcome
 =======
 
 A paragraph with a :ref:`cross reference` and ``inline literal``, plus
-*emphasis* and **strong** text.
+*emphasis* and **strong** text. See :py:func:`os.path.join` and
+:cpp:class:`Container` for domain-qualified roles.
 
 .. note::
 

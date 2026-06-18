@@ -214,6 +214,23 @@ Edge cases:
       (field_name (interpreted_text))
       (field_body (paragraph)))))
 
+======================
+Domain-qualified roles
+======================
+
+A :py:func:`os.path.join` call and a :cpp:class:`Foo` plus
+a :c:member:`bar`, a :js:meth:`obj.do` and a :rst:dir:`code-block`.
+
+---
+
+(document
+  (paragraph
+    (interpreted_text (role))
+    (interpreted_text (role))
+    (interpreted_text (role))
+    (interpreted_text (role))
+    (interpreted_text (role))))
+
 ===============
 Inline literals
 ===============

@@ -100,7 +100,16 @@
     ; Common Sphinx roles
     ":ref:" ":doc:" ":mod:" ":func:" ":class:" ":meth:" ":attr:" ":data:"
     ":exc:" ":obj:" ":term:" ":download:" ":command:" ":file:" ":kbd:"
-    ":menuselection:" ":guilabel:" ":abbr:" ":samp:"))
+    ":menuselection:" ":guilabel:" ":abbr:" ":samp:"
+    ":numref:" ":eq:" ":envvar:" ":option:" ":program:" ":makevar:" ":dfn:"
+    ":keyword:" ":token:" ":productionlist:" ":rfc:" ":pep:" ":manpage:"
+    ":regexp:"))
+
+; Domain-qualified roles (:py:func:, :cpp:class:, :c:member:, :js:meth:,
+; :rst:dir:, :std:doc:, …). The scanner keeps `domain:name` as one role token,
+; so they are matched on the whole token by domain prefix.
+((role) @function.builtin
+  (#match? @function.builtin "^:(py|c|cpp|js|rst|std):[A-Za-z][A-Za-z0-9_-]*:$"))
 
 [
   "interpreted_text"
