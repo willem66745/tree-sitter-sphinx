@@ -13,5 +13,11 @@
 .. ^ function
 
 .. note::
+.. ^ function.builtin
+
+.. note::
    :class: special
 ..  ^ constant
+
+.. cpp:class:: Foo
+.. ^ function.builtin

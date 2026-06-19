@@ -69,3 +69,71 @@ Domain-qualified directive
     body: (body
       (arguments)
       (content))))
+
+==================
+Code block directive with flag and valued options
+==================
+
+.. code-block:: python
+   :linenos:
+   :emphasize-lines: 2
+
+   x = 1
+   y = 2
+
+---
+
+(document
+  (directive
+    name: (type)
+    body: (body
+      (arguments)
+      (options
+        (field
+          (field_name))
+        (field
+          (field_name)
+          (field_body
+            (paragraph))))
+      (content))))
+
+==================
+Substitution definition with replace directive body
+==================
+
+.. |name| replace:: Sphinx
+
+---
+
+(document
+  (substitution_definition
+    name: (substitution)
+    body: (directive
+      name: (type)
+      body: (body
+        (arguments)))))
+
+==================
+Directive with options and no content
+==================
+
+.. literalinclude:: example.py
+   :language: python
+   :lines: 1-10
+
+---
+
+(document
+  (directive
+    name: (type)
+    body: (body
+      (arguments)
+      (options
+        (field
+          (field_name)
+          (field_body
+            (paragraph)))
+        (field
+          (field_name)
+          (field_body
+            (paragraph)))))))

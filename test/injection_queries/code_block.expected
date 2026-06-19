@@ -1,0 +1,3 @@
+_type  text: `code-block`
+injection.language  text: `python`
+injection.content  text: `x = 1`

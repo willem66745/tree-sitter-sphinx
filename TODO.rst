@@ -52,6 +52,28 @@ Known limitations inherited from the upstream grammar:
   block quotes) parse fine; only directive-in-directive-content is affected.
 
 
+Known issues
+============
+
+- **Highlighter OOM on classifier definition lists.** Running ``tree-sitter test``
+  with a highlight assertion (``^`` / ``<-``) that targets a *classifier*
+  definition list (a ``term : classifier`` line) drives the tree-sitter CLI
+  highlighter into an unbounded-memory loop that OOM-kills the run. Minimal repro
+  (``test/highlight/x.rst``)::
+
+      term : classifier
+         A definition.
+
+      ..   ^ markup.italic
+
+  Plain ``tree-sitter parse`` is unaffected — only the highlight-assertion path
+  loops. Either ingredient alone is safe (classifier without an assertion;
+  def-list without a classifier; classifier plus a plain ``..`` comment). Until the
+  upstream CLI is fixed, do **not** add such assertions, and run tests through
+  ``test/run-guarded.sh`` (wired into the Makefile ``test`` targets), which caps
+  memory + wall-time so a recurrence aborts fast instead of taking down the machine.
+
+
 Phase 3 — Sphinx-specific syntax
 ================================
 

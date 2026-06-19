@@ -109,7 +109,20 @@ uninstall:
 clean:
 	$(RM) $(OBJS) $(LANGUAGE_NAME).pc lib$(LANGUAGE_NAME).a lib$(LANGUAGE_NAME).$(SOEXT) lib$(LANGUAGE_NAME).dll.a
 
-test:
-	$(TS) test
+test: test-corpus test-injections
 
-.PHONY: all install uninstall clean test
+# Tests run under test/run-guarded.sh, which caps memory + wall-time so a runaway
+# (e.g. tree-sitter's highlighter looping on a classifier definition list — see
+# TODO.rst "Known issues") aborts fast instead of OOM-killing the machine.
+GUARD := sh test/run-guarded.sh
+
+test-corpus:
+	$(GUARD) $(TS) test
+
+# Golden-file tests for the injection queries; see test/injection_queries/run.sh.
+# The directory is not named `injections` because `tree-sitter test` reserves
+# that name for native query tests and would try to compile the fixtures as .scm.
+test-injections:
+	$(GUARD) sh test/injection_queries/run.sh
+
+.PHONY: all install uninstall clean test test-corpus test-injections
