@@ -73,6 +73,14 @@ Known issues
   ``test/run-guarded.sh`` (wired into the Makefile ``test`` targets), which caps
   memory + wall-time so a recurrence aborts fast instead of taking down the machine.
 
+- **Bullet marker highlights as punctuation, not ``markup.list``.** A raw
+  ``tree-sitter query`` of ``highlights.scm`` matches ``"bullet" @markup.list`` on a
+  ``-`` list marker, but the highlighter resolves the same position to
+  ``punctuation.special``. The bullet capture is therefore effectively shadowed, so
+  ``markup.list`` is left untested in ``test/highlight/blocks.rst``. Needs
+  investigation (capture precedence / which node the marker actually is) before the
+  bullet can be asserted.
+
 
 Phase 3 — Sphinx-specific syntax
 ================================
