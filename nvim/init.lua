@@ -37,6 +37,17 @@ vim.opt.runtimepath:prepend(repo_root)
 vim.treesitter.language.add("sphinx", { path = parser_path })
 vim.treesitter.language.register("sphinx", "rst")
 
+-- Demonstrate sphinx_injections: register embedded-language highlighting for a few
+-- custom directives (see examples/custom-directive.rst). This extends the bundled
+-- injections.scm rather than replacing it, so the built-in injections still work.
+require("sphinx_injections").setup({
+  directives = {
+    mermaid = "mermaid",
+    ["my-code"] = { language_from = "arguments" },
+    kroki = { language_from = { option = "type" } },
+  },
+})
+
 -- Sensible defaults for inspecting trees.
 vim.opt.termguicolors = true
 vim.cmd.colorscheme("default")

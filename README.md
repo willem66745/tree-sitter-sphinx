@@ -32,6 +32,7 @@ directives, domains) on top — primarily through the bundled queries.
 | `queries/sphinx/folds.scm` | Folding (sections, directives, lists, …). |
 | `queries/sphinx/indents.scm` | Indentation hints (directive/list/quote bodies). |
 | `queries/sphinx/locals.scm` | Definition↔reference tracking (targets, footnotes, …). |
+| `lua/sphinx_injections/` | Neovim plugin: configure embedded-language injection for custom directives. |
 | `nvim/init.lua` | Self-contained Neovim debug harness. |
 | `examples/sample.rst` | Sample document. |
 | `test/corpus/` | Parser corpus tests. |
@@ -140,6 +141,36 @@ lazy.nvim already adds the plugin directory to the runtimepath, so
 `queries/sphinx/` is found without copying.
 
 See `nvim/init.lua` for the same wiring used by the debug harness.
+
+### Custom directive injections
+
+The bundled `injections.scm` highlights embedded code only for the standard
+directives (`code-block`, `raw`, `math`, `csv-table`, doctest). If your project
+defines **custom** directives that embed another language — `.. mermaid::`,
+`.. kroki::`, a project-specific `.. my-code::` — the `sphinx_injections` Lua
+module generates the matching injection patterns from a declarative config and
+registers them on top of the bundled queries (the built-ins keep working). No
+grammar changes, no hand-written tree-sitter queries:
+
+```lua
+require("sphinx_injections").setup({
+  directives = {
+    -- 1. Fixed language: the whole body is highlighted as this language.
+    mermaid = "mermaid",
+
+    -- 2. Language from the directive argument, like `.. code-block:: <lang>`.
+    ["my-code"] = { language_from = "arguments" },
+
+    -- 3. Language from a directive option, e.g. `.. kroki::` with `:type: plantuml`.
+    kroki = { language_from = { option = "type" } },
+  },
+})
+```
+
+Call `setup()` once (e.g. in the `config` block above, after the parser is
+registered); it is idempotent and rebuilds from the bundled base each time. The
+embedded grammars themselves (mermaid, plantuml, …) must be installed separately
+for the injected highlighting to render.
 
 ## Credits
 

@@ -1,0 +1,4 @@
+_type  text: `kroki`
+_opt  text: `type`
+injection.language  text: `plantuml`
+injection.content

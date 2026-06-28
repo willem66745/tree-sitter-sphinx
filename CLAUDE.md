@@ -20,9 +20,10 @@ adapted. Roadmap and known gaps live in `TODO.rst`.
 tree-sitter generate                  # regenerate src/parser.c after editing grammar.js — REQUIRED
 
 make test                             # canonical test entry point: corpus + highlight
-                                      #   + injection golden tests, all memory-guarded
+                                      #   + injection + plugin golden tests, memory-guarded
 make test-corpus                      # just `tree-sitter test` (corpus + highlight), guarded
 make test-injections                  # just the injection golden-file harness, guarded
+make test-plugin                      # sphinx_injections generator unit tests + golden harness
 
 # Direct tree-sitter `test`/`highlight` invocations exercise the highlighter and
 # can OOM-kill the machine (see the guard note below) — ALWAYS wrap them in the
@@ -32,9 +33,12 @@ sh test/run-guarded.sh tree-sitter test --file-name sphinx.txt  # one corpus fil
 sh test/run-guarded.sh tree-sitter test -u            # accept current output as expected (carefully)
 tree-sitter parse examples/sample.rst # parse a file; check for ERROR nodes (safe, unguarded)
 sh test/injection_queries/run.sh --update   # regenerate injection goldens after a query change
+nvim -l test/plugin/generate_spec.lua       # plugin generator unit tests (pure Lua, no parser)
+sh test/plugin/run.sh --update              # regenerate plugin goldens after a generator change
 
 # Neovim debug harness (self-contained, builds the parser on first run):
 nvim -u nvim/init.lua examples/sample.rst   # then :InspectTree / :EditQuery
+nvim -u nvim/init.lua examples/custom-directive.rst  # custom-directive injection demo
 ```
 
 The edit→verify loop is: change `grammar.js` → `tree-sitter generate` →
@@ -63,6 +67,20 @@ silently tests old behavior.
   embedded code-block highlighting needed no grammar surgery — math, csv-table,
   raw, and doctest injections are all implemented query-only this way; keep
   future injections query-only too where possible.
+
+- **`lua/sphinx_injections/` is a Neovim plugin, not part of the grammar.** It
+  lets users add injections for *custom* directives without editing
+  `injections.scm`. `generate.lua` is **pure Lua** (no `vim.*`, so `nvim -l`
+  unit-tests it) and emits one of three patterns per directive — fixed language
+  (`#set!`), language-from-`(arguments)`, or language-from-option (the
+  `.. kroki::` + `:type:` case, which keys on `(field_name)`/`(field_body
+  (paragraph))`). `init.lua`'s `setup()` reads the bundled `injections.scm` via
+  `nvim_get_runtime_file` and concatenates it before `vim.treesitter.query.set`,
+  because `query.set` *replaces* (doesn't merge) the runtime query — so dropping
+  the base would silently disable the built-in injections. Keep generated
+  patterns byte-compatible with `injections.scm`. Tested by `make test-plugin`
+  (generator unit tests + a `tree-sitter query` golden harness under
+  `test/plugin/`, same rationale as `test/injection_queries/`).
 
 - **Queries live in `queries/sphinx/`** (the Neovim runtime convention:
   `queries/<lang>/{highlights,injections,folds}.scm`), not in a `queries/` root.

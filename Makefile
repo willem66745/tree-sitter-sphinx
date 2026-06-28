@@ -109,7 +109,7 @@ uninstall:
 clean:
 	$(RM) $(OBJS) $(LANGUAGE_NAME).pc lib$(LANGUAGE_NAME).a lib$(LANGUAGE_NAME).$(SOEXT) lib$(LANGUAGE_NAME).dll.a
 
-test: test-corpus test-injections
+test: test-corpus test-injections test-plugin
 
 # Tests run under test/run-guarded.sh, which caps memory + wall-time so a runaway
 # (e.g. tree-sitter's highlighter looping on a classifier definition list — see
@@ -125,4 +125,11 @@ test-corpus:
 test-injections:
 	$(GUARD) sh test/injection_queries/run.sh
 
-.PHONY: all install uninstall clean test test-corpus test-injections
+# sphinx_injections plugin: pure-Lua generator unit tests (nvim -l, no parser, no
+# highlighter — unguarded) plus the golden harness that validates the generated
+# query against the grammar with `tree-sitter query` (guarded for consistency).
+test-plugin:
+	nvim -l test/plugin/generate_spec.lua
+	$(GUARD) sh test/plugin/run.sh
+
+.PHONY: all install uninstall clean test test-corpus test-injections test-plugin
