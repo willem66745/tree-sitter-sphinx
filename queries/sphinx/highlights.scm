@@ -197,3 +197,11 @@
 
 (comment
   "..") @comment
+
+; Parse errors — clearly mark malformed markup, most commonly a missing blank
+; line around a directive (a directive glued to adjacent text, or unindented
+; content where an indented directive body was expected). reStructuredText makes
+; blank lines structurally significant, so these trivial mistakes surface as ERROR
+; nodes. Placed last so @error wins over any inner directive/role captures and the
+; whole malformed span reads as one clear region.
+(ERROR) @error

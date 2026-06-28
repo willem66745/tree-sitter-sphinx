@@ -1,0 +1,44 @@
+==================================================
+Missing blank line: directive glued below a paragraph
+==================================================
+
+intro
+.. note::
+
+---
+
+(document
+  (ERROR))
+
+==================================================
+Missing blank line: unindented content under a directive
+==================================================
+
+.. note::
+x
+
+---
+
+(document
+  (ERROR
+    (directive
+      name: (type)))
+  (paragraph))
+
+==================================================
+Missing blank line: unindented list under a directive
+==================================================
+
+.. note::
+- jammed item
+
+---
+
+(document
+  (ERROR
+    (directive
+      name: (type)))
+  (bullet_list
+    (list_item
+      (body
+        (paragraph)))))
