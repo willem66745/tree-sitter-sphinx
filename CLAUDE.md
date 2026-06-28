@@ -24,12 +24,13 @@ make test                             # canonical test entry point: corpus + hig
 make test-corpus                      # just `tree-sitter test` (corpus + highlight), guarded
 make test-injections                  # just the injection golden-file harness, guarded
 
-# Direct tree-sitter invocations (run the highlighter UNGUARDED — see the OOM
-# note below; prefer `make test` or wrap with `sh test/run-guarded.sh ...`):
-tree-sitter test -i 'Code block'      # run a single test by name regex
-tree-sitter test --file-name sphinx.txt   # run one corpus file
-tree-sitter test -u                   # accept current parser output as expected (use carefully)
-tree-sitter parse examples/sample.rst # parse a file; check for ERROR nodes
+# Direct tree-sitter `test`/`highlight` invocations exercise the highlighter and
+# can OOM-kill the machine (see the guard note below) — ALWAYS wrap them in the
+# guard. `tree-sitter parse`/`query` don't run the highlighter and are safe.
+sh test/run-guarded.sh tree-sitter test -i 'Code block'   # single test by name regex
+sh test/run-guarded.sh tree-sitter test --file-name sphinx.txt  # one corpus file
+sh test/run-guarded.sh tree-sitter test -u            # accept current output as expected (carefully)
+tree-sitter parse examples/sample.rst # parse a file; check for ERROR nodes (safe, unguarded)
 sh test/injection_queries/run.sh --update   # regenerate injection goldens after a query change
 
 # Neovim debug harness (self-contained, builds the parser on first run):
@@ -71,11 +72,17 @@ silently tests old behavior.
   reference. Validate a query against the grammar with
   `tree-sitter query queries/sphinx/highlights.scm examples/sample.rst`.
 
-- **Tests run under a memory guard.** `make test` wraps every run in
-  `test/run-guarded.sh`, which caps RSS + wall-time so a known highlighter
-  runaway (looping on classifier definition lists — see `TODO.rst` "Known
-  issues") aborts fast instead of OOM-killing the machine. Run `tree-sitter
-  test` directly only when you accept that risk.
+- **Always run the highlighter under the memory guard — never unguarded.**
+  Any command that exercises the highlighter (`tree-sitter test`,
+  `tree-sitter highlight`) can hit a known unbounded-memory runaway (looping on
+  classifier definition lists *and* on a `markup.list` bullet assertion — see
+  `TODO.rst` "Known issues"). It WILL OOM-kill the machine if unguarded. So
+  **always** go through `make test` / `make test-corpus`, or wrap the invocation
+  in `sh test/run-guarded.sh <cmd>`. The guard prefers a real cgroup cap via
+  `systemd-run --user --scope -p MemoryMax=… -p MemorySwapMax=0` (confirmed
+  working on this machine) and falls back to `ulimit -v`; it also applies a
+  `timeout` wall-clock backstop. Do not run `tree-sitter test`/`highlight`
+  directly. Tune with `GUARD_MEM_MB` / `GUARD_TIMEOUT`.
 
 - **Two test layers.** `tree-sitter test` runs the corpus tests
   (`test/corpus/*.txt`) *and* the highlight tests (`test/highlight/*.rst`, which

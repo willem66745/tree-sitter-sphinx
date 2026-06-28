@@ -58,6 +58,14 @@ Known limitations inherited from the upstream grammar:
 Known issues
 ============
 
+Both issues below are confined to the **tree-sitter CLI highlighter** (the Rust
+``highlight`` crate that backs ``tree-sitter test`` / ``tree-sitter highlight``).
+Neovim uses its own highlighter and has been verified correct for both cases (see
+each note), so neither blocks Neovim use — they only prevent CLI highlight-test
+assertions. Run tests through ``test/run-guarded.sh`` (wired into the Makefile
+``test`` targets), which caps memory via ``systemd-run`` (``MemoryMax``) + wall
+time so a recurrence aborts fast instead of taking down the machine.
+
 - **Highlighter OOM on classifier definition lists.** Running ``tree-sitter test``
   with a highlight assertion (``^`` / ``<-``) that targets a *classifier*
   definition list (a ``term : classifier`` line) drives the tree-sitter CLI
@@ -71,18 +79,22 @@ Known issues
 
   Plain ``tree-sitter parse`` is unaffected — only the highlight-assertion path
   loops. Either ingredient alone is safe (classifier without an assertion;
-  def-list without a classifier; classifier plus a plain ``..`` comment). Until the
-  upstream CLI is fixed, do **not** add such assertions, and run tests through
-  ``test/run-guarded.sh`` (wired into the Makefile ``test`` targets), which caps
-  memory + wall-time so a recurrence aborts fast instead of taking down the machine.
+  def-list without a classifier; classifier plus a plain ``..`` comment).
+  *Neovim is unaffected:* its highlighter resolves ``term`` →
+  ``@markup.strong`` and ``classifier`` → ``@markup.italic`` correctly and fast
+  (verified via ``query:iter_captures``). Until the upstream CLI is fixed, do
+  **not** add such assertions.
 
-- **Bullet marker highlights as punctuation, not ``markup.list``.** A raw
+- **Bullet marker: CLI mis-resolves and OOM-loops; Neovim is correct.** A raw
   ``tree-sitter query`` of ``highlights.scm`` matches ``"bullet" @markup.list`` on a
-  ``-`` list marker, but the highlighter resolves the same position to
-  ``punctuation.special``. The bullet capture is therefore effectively shadowed, so
-  ``markup.list`` is left untested in ``test/highlight/blocks.rst``. Needs
-  investigation (capture precedence / which node the marker actually is) before the
-  bullet can be asserted.
+  ``-`` list marker, but the CLI highlighter resolves the same position to
+  ``punctuation.special`` — and adding a ``markup.list`` highlight assertion drives
+  the CLI into the *same* unbounded-memory loop as the classifier case above (the
+  guard SIGKILLs it). So ``markup.list`` stays untested in
+  ``test/highlight/blocks.rst``. *Neovim is unaffected:* its highlighter resolves
+  the bullet ``-`` to ``@markup.list`` correctly (verified via
+  ``query:iter_captures``). No query change is needed for Neovim; the assertion
+  must wait for an upstream CLI fix.
 
 
 Phase 3 — Sphinx-specific syntax
@@ -104,8 +116,10 @@ Phase 4 — packaging & ecosystem
 Editor integration
 ==================
 
-``highlights.scm``, ``injections.scm`` and ``folds.scm`` ship today. Remaining:
+``highlights.scm``, ``injections.scm``, ``folds.scm``, ``indents.scm`` and
+``locals.scm`` ship today; the README documents manual + lazy.nvim install.
+Remaining:
 
-- [ ] ``indents.scm`` and ``locals.scm`` queries.
+- [x] ``indents.scm`` and ``locals.scm`` queries.
 - [ ] Declare the supported Neovim version floor (the committed parser is
   ABI 15 → Neovim ≥ 0.11) in packaging metadata, not just the README.
