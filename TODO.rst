@@ -87,7 +87,6 @@ Phase 3 — Sphinx-specific syntax
 
 - [ ] Substitutions and substitution references (``|name|``) in a Sphinx light.
 - [ ] Glossary terms and ``:term:`` cross-references.
-- [ ] Field-list metadata (``:author:``, ``:orphan:`` …) awareness.
 - [ ] Note on MyST (Markdown) Sphinx sources — out of scope or a sibling
   grammar?
 

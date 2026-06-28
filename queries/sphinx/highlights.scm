@@ -66,6 +66,20 @@
 (field
   (field_name) @constant)
 
+; Recognized Sphinx / docutils document-metadata field names (document-level
+; field lists only — directive options stay @constant via the rule above).
+; `#any-of?` is case-sensitive; we match canonical lowercase names (docutils
+; field names are case-insensitive, but lowercase is the universal convention).
+(field_list
+  (field
+    (field_name) @constant.builtin
+    (#any-of? @constant.builtin
+      ; docutils bibliographic fields
+      "author" "authors" "organization" "contact" "address" "version"
+      "revision" "status" "date" "copyright" "dedication" "abstract"
+      ; Sphinx file-wide metadata
+      "orphan" "nocomments" "tocdepth" "nosearch")))
+
 ; Blocks
 [
   (literal_block)
