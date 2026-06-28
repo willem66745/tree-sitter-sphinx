@@ -7,11 +7,10 @@
     "type": "git",
     "url": "git+https://github.com/willem66745/tree-sitter-sphinx.git"
   },
-  "funding": "",
   "license": "MIT",
   "author": {
     "name": "Willem van Mourik",
-    "url": ""
+    "url": "https://github.com/willem66745"
   },
   "main": "bindings/node",
   "types": "bindings/node",

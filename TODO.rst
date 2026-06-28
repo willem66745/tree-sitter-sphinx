@@ -121,5 +121,6 @@ Editor integration
 Remaining:
 
 - [x] ``indents.scm`` and ``locals.scm`` queries.
-- [ ] Declare the supported Neovim version floor (the committed parser is
-  ABI 15 → Neovim ≥ 0.11) in packaging metadata, not just the README.
+- [x] Declare the supported Neovim version floor (the committed parser is
+  ABI 15 → Neovim ≥ 0.11) in packaging metadata (``tree-sitter.json``), not just
+  the README.

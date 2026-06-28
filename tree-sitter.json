@@ -18,16 +18,15 @@
   "metadata": {
     "version": "0.1.0",
     "license": "MIT",
-    "description": "Sphinx grammar for tree-sitter",
+    "description": "Sphinx grammar for tree-sitter (parser ABI 15; requires Neovim >= 0.11)",
     "authors": [
       {
         "name": "Willem van Mourik",
-        "url": ""
+        "url": "https://github.com/willem66745"
       }
     ],
     "links": {
-      "repository": "https://github.com/willem66745/tree-sitter-sphinx",
-      "funding": ""
+      "repository": "https://github.com/willem66745/tree-sitter-sphinx"
     }
   },
   "bindings": {
