@@ -15,22 +15,6 @@ References:
 .. _tree-sitter-rst: https://github.com/stsewd/tree-sitter-rst
 
 
-Phase 0 — bootstrap (done)
-==========================
-
-- [x] Assess prior art; vendor the mature MIT ``tree-sitter-rst`` grammar +
-  external scanner as the base, renamed to ``sphinx``.
-- [x] Regenerate the parser and confirm a clean build on the installed
-  tree-sitter CLI.
-- [x] ``queries/sphinx/injections.scm`` — embedded language injection for
-  ``.. code-block::`` / ``code`` / ``sourcecode`` / ``raw``, ``.. math::`` and
-  ``:math:`` (LaTeX), ``.. csv-table::`` (CSV), doctest blocks (Python).
-- [x] ``queries/sphinx/highlights.scm`` — directives, roles, sections, inline
-  markup, lists, references, comments.
-- [x] Self-contained Neovim debug harness (``nvim/init.lua``).
-- [x] Example document and corpus tests (carried over + Sphinx cases).
-
-
 Phase 1 — Sphinx roles & directives
 ===================================
 
@@ -118,9 +102,3 @@ Editor integration
 
 ``highlights.scm``, ``injections.scm``, ``folds.scm``, ``indents.scm`` and
 ``locals.scm`` ship today; the README documents manual + lazy.nvim install.
-Remaining:
-
-- [x] ``indents.scm`` and ``locals.scm`` queries.
-- [x] Declare the supported Neovim version floor (the committed parser is
-  ABI 15 → Neovim ≥ 0.11) in packaging metadata (``tree-sitter.json``), not just
-  the README.
