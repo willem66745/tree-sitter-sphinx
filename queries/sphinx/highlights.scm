@@ -149,6 +149,10 @@
   (reference)
 ] @markup.link
 
+; Sphinx predefined substitutions resolve to built-in project values.
+((substitution_reference) @constant.builtin
+  (#any-of? @constant.builtin "|release|" "|version|" "|today|"))
+
 ; Comments
 (comment) @comment
 

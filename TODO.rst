@@ -85,7 +85,6 @@ Known issues
 Phase 3 — Sphinx-specific syntax
 ================================
 
-- [ ] Substitutions and substitution references (``|name|``) in a Sphinx light.
 - [ ] Glossary terms and ``:term:`` cross-references.
 - [ ] Note on MyST (Markdown) Sphinx sources — out of scope or a sibling
   grammar?
