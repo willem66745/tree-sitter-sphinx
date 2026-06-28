@@ -141,6 +141,45 @@
   (literal)
 ] @markup.raw
 
+; Cross-reference roles: unlike formatting roles (:emphasis:, :literal:, :math:,
+; …) these name a target elsewhere — a glossary term, label, document, Python
+; object, PEP/RFC, … — so highlight the interpreted text as a link rather than
+; raw inline text. Placed after the @markup.raw rule above so the later pattern
+; wins. Prefix (:term:`x`) and suffix (`x`:term:) forms are covered separately,
+; mirroring injections.scm. The role name token itself stays @function.builtin.
+; The role token is captured as @function.builtin (matching the dedicated role
+; patterns above) rather than a helper capture, so that this later pattern does
+; not repaint the role name when it wins the interpreted-text node.
+((interpreted_text
+   (role) @function.builtin
+   "interpreted_text" @markup.link)
+ (#any-of? @function.builtin
+   ":ref:" ":doc:" ":term:" ":numref:" ":download:" ":any:"
+   ":keyword:" ":option:" ":envvar:" ":token:"
+   ":pep:" ":PEP:" ":pep-reference:" ":rfc:" ":RFC:" ":rfc-reference:"
+   ":mod:" ":func:" ":class:" ":meth:" ":attr:" ":data:" ":exc:" ":obj:" ":const:"))
+
+((interpreted_text
+   "interpreted_text" @markup.link
+   (role) @function.builtin)
+ (#any-of? @function.builtin
+   ":ref:" ":doc:" ":term:" ":numref:" ":download:" ":any:"
+   ":keyword:" ":option:" ":envvar:" ":token:"
+   ":pep:" ":PEP:" ":pep-reference:" ":rfc:" ":RFC:" ":rfc-reference:"
+   ":mod:" ":func:" ":class:" ":meth:" ":attr:" ":data:" ":exc:" ":obj:" ":const:"))
+
+; Domain-qualified cross-reference roles (:py:func:`x`, :cpp:class:`y`,
+; :std:doc:`z`, …) — same treatment, matched on the whole token by domain prefix.
+((interpreted_text
+   (role) @function.builtin
+   "interpreted_text" @markup.link)
+ (#match? @function.builtin "^:(py|c|cpp|js|rst|std):[A-Za-z][A-Za-z0-9_-]*:$"))
+
+((interpreted_text
+   "interpreted_text" @markup.link
+   (role) @function.builtin)
+ (#match? @function.builtin "^:(py|c|cpp|js|rst|std):[A-Za-z][A-Za-z0-9_-]*:$"))
+
 [
   (inline_target)
   (substitution_reference)

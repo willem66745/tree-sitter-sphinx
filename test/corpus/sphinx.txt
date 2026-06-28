@@ -114,6 +114,23 @@ Substitution definition with replace directive body
         (arguments)))))
 
 ==================
+Glossary directive body is opaque content
+==================
+
+.. glossary::
+
+   Sphinx
+      A documentation generator.
+
+---
+
+(document
+  (directive
+    name: (type)
+    body: (body
+      (content))))
+
+==================
 Directive with options and no content
 ==================
 

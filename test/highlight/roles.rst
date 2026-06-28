@@ -12,3 +12,10 @@ See :doc:`x` and :term:`y` cross-references.
 
 ..   ^ function.builtin
 ..                ^ function.builtin
+..        ^ markup.link
+..                      ^ markup.link
+
+See :py:func:`open` domain cross-reference.
+
+..   ^ function.builtin
+..             ^ markup.link

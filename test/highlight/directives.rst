@@ -21,3 +21,6 @@
 
 .. cpp:class:: Foo
 .. ^ function.builtin
+
+.. glossary::
+.. ^ function.builtin

@@ -49,7 +49,10 @@ Known limitations inherited from the upstream grammar:
 - [ ] Directives/roles nested inside another directive's *content* are not
   re-parsed (the content is an opaque indented text block), so their injections
   and highlights don't fire. Math/code in body contexts (list items, sections,
-  block quotes) parse fine; only directive-in-directive-content is affected.
+  block quotes) parse fine; only directive-in-directive-content is affected. This
+  also blocks highlighting the *term definitions* inside a ``.. glossary::`` body
+  (the definition list is part of that opaque content); the ``:term:``
+  cross-reference role and its referenced text are already highlighted.
 
 
 Known issues
@@ -85,7 +88,6 @@ Known issues
 Phase 3 — Sphinx-specific syntax
 ================================
 
-- [ ] Glossary terms and ``:term:`` cross-references.
 - [ ] Note on MyST (Markdown) Sphinx sources — out of scope or a sibling
   grammar?
 
