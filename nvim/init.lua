@@ -15,8 +15,11 @@ local script = debug.getinfo(1, "S").source:sub(2)
 local repo_root = vim.fn.fnamemodify(script, ":p:h:h")
 local parser_path = repo_root .. "/build/sphinx.so"
 
--- Build the parser if it is missing, so the harness works from a fresh clone.
-if vim.fn.filereadable(parser_path) == 0 then
+-- Build the parser if it is missing (fresh clone) or stale (src/parser.c newer
+-- than the built object), so the harness never highlights with an old parser.
+local parser_src = repo_root .. "/src/parser.c"
+local stale = vim.fn.getftime(parser_path) < vim.fn.getftime(parser_src)
+if vim.fn.filereadable(parser_path) == 0 or stale then
   if vim.fn.executable("tree-sitter") == 0 then
     error("tree-sitter CLI not found; run `tree-sitter build --output build/sphinx.so .` first")
   end

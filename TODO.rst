@@ -97,3 +97,13 @@ Phase 4 — packaging & ecosystem
 - [ ] WASM build for the playground.
 - [ ] Upstream queries to nvim-treesitter / Helix / Zed where useful.
 - [ ] Publish bindings (npm, crates.io, PyPI) once the grammar stabilises.
+
+
+Editor integration
+==================
+
+``highlights.scm``, ``injections.scm`` and ``folds.scm`` ship today. Remaining:
+
+- [ ] ``indents.scm`` and ``locals.scm`` queries.
+- [ ] Declare the supported Neovim version floor (the committed parser is
+  ABI 15 → Neovim ≥ 0.11) in packaging metadata, not just the README.

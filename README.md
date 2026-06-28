@@ -29,6 +29,7 @@ directives, domains) on top — primarily through the bundled queries.
 | `src/scanner.c`, `src/tree_sitter_rst/` | External scanner (indentation-aware blocks). |
 | `queries/sphinx/highlights.scm` | Syntax highlighting. |
 | `queries/sphinx/injections.scm` | Embedded-language injection (code-block, math, …). |
+| `queries/sphinx/folds.scm` | Folding (sections, directives, lists, …). |
 | `nvim/init.lua` | Self-contained Neovim debug harness. |
 | `examples/sample.rst` | Sample document. |
 | `test/corpus/` | Parser corpus tests. |
@@ -41,10 +42,17 @@ tree-sitter test              # run the corpus tests
 tree-sitter parse examples/sample.rst
 ```
 
-## Debugging in Neovim
+## Neovim
+
+The committed parser targets tree-sitter **ABI 15**, so it requires
+**Neovim ≥ 0.11**.
+
+### Debug harness
 
 The harness is self-contained and does not touch your global config. It builds
-the parser on first run (requires the `tree-sitter` CLI):
+the parser on first run — and rebuilds it whenever `src/parser.c` is newer than
+the built object — so you never debug against a stale parser (requires the
+`tree-sitter` CLI):
 
 ```sh
 nvim -u nvim/init.lua examples/sample.rst
@@ -57,6 +65,15 @@ Then:
 
 The Python `.. code-block:: python` body should be highlighted as Python,
 confirming injection works.
+
+### Use in your own config
+
+This grammar is not yet in the
+[nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) registry
+(tracked in [`TODO.rst`](TODO.rst)). To try it locally, build the parser, place
+it on the runtimepath as `sphinx`, map the `rst` filetype to it, and copy
+`queries/sphinx/` into your runtimepath — see `nvim/init.lua` for a minimal
+working example.
 
 ## Credits
 
