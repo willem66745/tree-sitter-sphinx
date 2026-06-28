@@ -280,6 +280,10 @@ static bool fallback_adornment(RSTScanner* scanner, int32_t adornment, int adorn
       if (adornment == '(' && is_numeric_bullet(scanner->lookahead) && valid_symbols[T_NUMERIC_BULLET]) {
         return parse_inner_numeric_bullet(scanner, true);
       }
+      // A short ``-a`` / DOS ``/V`` option list marker (prefix already consumed).
+      if ((adornment == '-' || adornment == '/') && valid_symbols[T_OPTION_MARK]) {
+        return parse_option_marker(scanner);
+      }
     }
   } else if (adornment_length >= 2) {
     if (is_space(scanner->lookahead)) {
@@ -318,6 +322,10 @@ static bool fallback_adornment(RSTScanner* scanner, int32_t adornment, int adorn
       if (adornment == '[' && (valid_symbols[T_FOOTNOTE_REFERENCE] || valid_symbols[T_CITATION_REFERENCE])) {
         return parse_inner_inline_markup(scanner, IM_FOOTNOTE_REFERENCE | IM_CITATION_REFERENCE);
       }
+      // A long ``--long`` option list marker (``--`` prefix already consumed).
+      if (adornment == '-' && adornment_length == 2 && valid_symbols[T_OPTION_MARK]) {
+        return parse_option_marker_inner(scanner, 2);
+      }
     }
   }
   return false;
@@ -327,14 +335,38 @@ bool parse_char_bullet(RSTScanner* scanner)
 {
   const bool* valid_symbols = scanner->valid_symbols;
 
-  if (!is_char_bullet(scanner->lookahead) || !valid_symbols[T_CHAR_BULLET]) {
+  if (!is_char_bullet(scanner->lookahead)) {
+    return false;
+  }
+
+  int32_t bullet = scanner->lookahead;
+  // ``-`` may also begin an option list marker. In an option_list continuation
+  // (or a nested body) only T_OPTION_MARK is valid here — not T_CHAR_BULLET and
+  // not the section/transition adornment tokens — so this is the only route to
+  // parse_option_marker. ``*``/``+`` are never option prefixes.
+  bool bullet_ok = valid_symbols[T_CHAR_BULLET];
+  bool option_ok = bullet == '-' && valid_symbols[T_OPTION_MARK];
+  if (!bullet_ok && !option_ok) {
     return false;
   }
 
   scanner->advance(scanner);
-  bool ok = parse_inner_list_element(scanner, 1, T_CHAR_BULLET);
-  if (ok) {
-    return true;
+  if (bullet_ok) {
+    bool ok = parse_inner_list_element(scanner, 1, T_CHAR_BULLET);
+    if (ok) {
+      return true;
+    }
+  }
+
+  if (option_ok) {
+    int prefix_len = 1;
+    if (scanner->lookahead == '-') {
+      scanner->advance(scanner);  // long option '--'
+      prefix_len = 2;
+    }
+    if (parse_option_marker_inner(scanner, prefix_len)) {
+      return true;
+    }
   }
 
   return parse_text(scanner, true);
@@ -640,6 +672,171 @@ static bool parse_field_mark_end(RSTScanner* scanner)
 
   return parse_text(scanner, false);
 }
+
+/// Helper for advancing while tracking the current column.
+#define OPTION_ADVANCE(scanner, col) \
+  do { (scanner)->advance(scanner); (col)++; } while (0)
+
+/// Parse a reStructuredText option list marker.
+///
+/// Called once the option prefix (``-``, ``--`` or ``/``) has already been
+/// consumed and ``lookahead`` sits on the first character of the option name;
+/// ``prefix_len`` is the width of that prefix (1 for ``-``/``/``, 2 for ``--``).
+/// Recognizes a docutils option list item:
+///
+///     option(, option)*  <2+ spaces>description   |   option(, option)* <EOL>
+///
+/// where ``option = (-|--|/)name (=arg | ' 'arg)?``. On success it emits a
+/// single ``T_OPTION_MARK`` token spanning the whole option group and pushes the
+/// indentation of the description body; otherwise it falls back to a text token,
+/// so non-option ``-``/``/`` lines stay paragraphs.
+static bool parse_option_marker_inner(RSTScanner* scanner, int prefix_len);
+
+static bool parse_option_marker(RSTScanner* scanner)
+{
+  return parse_option_marker_inner(scanner, 1);
+}
+
+static bool parse_option_marker_inner(RSTScanner* scanner, int prefix_len)
+{
+  TSLexer* lexer = scanner->lexer;
+
+  // Nothing has been committed yet: if the prefix isn't followed by an option
+  // name, this isn't an option list. Return false so the caller falls back
+  // exactly as before (e.g. ``-*emph*`` keeps its inline markup). Once we start
+  // advancing past the name we commit, and any later mismatch emits a plain
+  // text token instead.
+  if (!scanner->valid_symbols[T_OPTION_MARK]
+      || !is_alphanumeric(scanner->lookahead)) {
+    return false;
+  }
+
+  // Column of the current read position: the marker starts at column ``back``
+  // (the line indent was already consumed) and the prefix is already consumed.
+  int col = scanner->back(scanner) + prefix_len;
+
+  while (true) {
+    // Option name: at least one alphanumeric, then [-_alnum]*.
+    if (!is_alphanumeric(scanner->lookahead)) {
+      return parse_text(scanner, true);
+    }
+    OPTION_ADVANCE(scanner, col);
+    while (is_alphanumeric(scanner->lookahead)
+           || scanner->lookahead == '-'
+           || scanner->lookahead == '_') {
+      OPTION_ADVANCE(scanner, col);
+    }
+
+    // Optional argument: "=arg" or " arg".
+    if (scanner->lookahead == '=') {
+      OPTION_ADVANCE(scanner, col);
+      if (is_space(scanner->lookahead) || scanner->lookahead == ',') {
+        return parse_text(scanner, true);  // '=' without an argument
+      }
+      while (!is_space(scanner->lookahead) && scanner->lookahead != ',') {
+        OPTION_ADVANCE(scanner, col);
+      }
+    } else if (is_space(scanner->lookahead) && !is_newline(scanner->lookahead)) {
+      // A single space may introduce a space-delimited argument, but two or
+      // more spaces (or a trailing space at end of line) is the description
+      // separator. ``is_space`` is a superset of ``is_newline`` here.
+      lexer->mark_end(lexer);             // tentative group end (after the name)
+      OPTION_ADVANCE(scanner, col);       // consume the single space
+      if (is_space(scanner->lookahead)) {  // 2nd space, newline or EOF
+        return finalize_option_marker(scanner, col);
+      }
+      if (scanner->lookahead == ',') {
+        return parse_text(scanner, true);  // "name ," is not valid option syntax
+      }
+      while (!is_space(scanner->lookahead) && scanner->lookahead != ',') {
+        OPTION_ADVANCE(scanner, col);  // space-delimited argument
+      }
+    }
+
+    // Separator: ", " continues the group; anything else ends it.
+    if (scanner->lookahead == ',') {
+      OPTION_ADVANCE(scanner, col);
+      if (scanner->lookahead != ' ') {
+        return parse_text(scanner, true);
+      }
+      OPTION_ADVANCE(scanner, col);
+      // Next option's prefix.
+      if (scanner->lookahead == '-') {
+        OPTION_ADVANCE(scanner, col);
+        if (scanner->lookahead == '-') {
+          OPTION_ADVANCE(scanner, col);
+        }
+      } else if (scanner->lookahead == '/') {
+        OPTION_ADVANCE(scanner, col);
+      } else {
+        return parse_text(scanner, true);
+      }
+      continue;  // parse the next option's name
+    }
+
+    lexer->mark_end(lexer);  // group ends after this option (and its argument)
+    if (is_newline(scanner->lookahead)) {
+      return finalize_option_marker(scanner, col);
+    }
+    if (is_space(scanner->lookahead)) {
+      // A real space here: require 2+ spaces before the description.
+      OPTION_ADVANCE(scanner, col);
+      if (is_space(scanner->lookahead)) {
+        return finalize_option_marker(scanner, col);
+      }
+      return parse_text(scanner, true);  // single space then text: not an option
+    }
+    return parse_text(scanner, true);  // any other trailing character
+  }
+}
+
+/// Finish an option list marker: emit ``T_OPTION_MARK`` (``mark_end`` is already
+/// set at the end of the option group) and push the description body indent.
+///
+/// ``col`` is the current column (one separator space past the option group has
+/// already been consumed). A same-line description's body is indented to the
+/// column where that text begins (like a bullet's content, ``parse_inner_list_
+/// element``); a description on following lines uses the first non-empty line's
+/// indent (like ``parse_field_mark_end``).
+static bool finalize_option_marker(RSTScanner* scanner, int col)
+{
+  TSLexer* lexer = scanner->lexer;
+
+  lexer->result_symbol = T_OPTION_MARK;
+
+  // Consume any remaining gap spaces on this line (look-ahead past mark_end).
+  while (is_space(scanner->lookahead) && !is_newline(scanner->lookahead)) {
+    OPTION_ADVANCE(scanner, col);
+  }
+
+  if (!is_newline(scanner->lookahead)) {
+    // Same-line description begins at column ``col``.
+    scanner->push(scanner, col);
+    return true;
+  }
+
+  // Description (if any) is on the following lines.
+  if (scanner->lookahead != CHAR_EOF) {
+    scanner->advance(scanner);  // past the newline
+  }
+  int indent = 0;
+  while (true) {
+    indent = get_indent_level(scanner);
+    if (!is_newline(scanner->lookahead) || scanner->lookahead == CHAR_EOF) {
+      break;
+    }
+    scanner->advance(scanner);
+  }
+  if (indent > scanner->back(scanner)) {
+    scanner->push(scanner, indent);
+  } else {
+    scanner->push(scanner, scanner->back(scanner) + 1);
+  }
+
+  return true;
+}
+
+#undef OPTION_ADVANCE
 
 static bool parse_label(RSTScanner* scanner)
 {

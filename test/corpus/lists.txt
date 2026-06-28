@@ -185,3 +185,96 @@ A trailing paragraph.
     (list_item
       (body (paragraph))))
   (paragraph))
+
+===========
+Option list
+===========
+
+-a            Output all.
+-b file       Output to file.
+--long        A long option.
+/V            A DOS option.
+-f, --force   Override an existing file.
+-o file, --output=file   Set the output file.
+
+---
+
+(document
+  (option_list
+    (option_list_item
+      (option_group)
+      (description
+        (paragraph)))
+    (option_list_item
+      (option_group)
+      (description
+        (paragraph)))
+    (option_list_item
+      (option_group)
+      (description
+        (paragraph)))
+    (option_list_item
+      (option_group)
+      (description
+        (paragraph)))
+    (option_list_item
+      (option_group)
+      (description
+        (paragraph)))
+    (option_list_item
+      (option_group)
+      (description
+        (paragraph)))))
+
+==================================
+Option list with next-line content
+==================================
+
+--input=path
+    Description on the next line.
+
+---
+
+(document
+  (option_list
+    (option_list_item
+      (option_group)
+      (description
+        (paragraph)))))
+
+=======================================
+Option-like line that is not an option
+=======================================
+
+-x foo bar baz
+
+---
+
+(document
+  (paragraph))
+
+==========================
+Option list nested in body
+==========================
+
+- A bullet:
+
+  -a   Nested option.
+  -b   Another.
+
+---
+
+(document
+  (bullet_list
+    (list_item
+      (body
+        (paragraph)
+        (option_list
+          (option_list_item
+            (option_group)
+            (description
+              (paragraph)))
+          (option_list_item
+            (option_group)
+            (description
+              (paragraph))))))))

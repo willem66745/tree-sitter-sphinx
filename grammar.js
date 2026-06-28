@@ -40,6 +40,7 @@ export default grammar({
     $._numeric_bullet,
     $._field_mark,
     $._field_mark_end,
+    $._option_mark,
 
     // Literal blocks
     $._literal_indented_block_mark,
@@ -223,6 +224,7 @@ export default grammar({
       $.enumerated_list,
       $.definition_list,
       $.field_list,
+      $.option_list,
     ),
 
     // Bullet lists
@@ -336,6 +338,31 @@ export default grammar({
       alias(repeat1($._inline_markup), $.field_name),
       alias($._field_mark_end, ':'),
       choice(alias($.body, $.field_body), $._dedent),
+    ),
+
+    // Option lists
+    // ------------
+
+    /*
+
+    Example:
+
+    -a            Output all.
+    -b file       Output to file.
+    --long        A long option.
+    /V            A DOS/VMS option.
+    -f, --force   Override an existing file.
+    -o file, --output=file   Set the output file.
+
+    The whole option specification is one opaque `option_group` token emitted by
+    the external scanner (it owns the option/argument/separator disambiguation);
+    the description is a normal indented body.
+    */
+    option_list: $ => repeat1($.option_list_item),
+
+    option_list_item: $ => seq(
+      alias($._option_mark, $.option_group),
+      choice(alias($.body, $.description), $._dedent),
     ),
 
     // Literal blocks

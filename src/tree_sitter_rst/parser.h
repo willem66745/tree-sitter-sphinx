@@ -28,6 +28,9 @@ static bool parse_inner_list_element(RSTScanner* scanner, int consumed_chars, en
 static bool parse_field_mark(RSTScanner* scanner);
 static bool parse_field_mark_end(RSTScanner* scanner);
 static bool parse_inner_field_mark(RSTScanner* scanner);
+static bool parse_option_marker(RSTScanner* scanner);
+static bool parse_option_marker_inner(RSTScanner* scanner, int prefix_len);
+static bool finalize_option_marker(RSTScanner* scanner, int col);
 
 static bool parse_literal_block_mark(RSTScanner* scanner);
 static bool parse_innner_literal_block_mark(RSTScanner* scanner);

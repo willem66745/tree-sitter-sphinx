@@ -80,6 +80,10 @@
       ; Sphinx file-wide metadata
       "orphan" "nocomments" "tocdepth" "nosearch")))
 
+; Option lists (the whole option spec, e.g. `-o file, --output=file`)
+(option_list_item
+  (option_group) @constant)
+
 ; Blocks
 [
   (literal_block)

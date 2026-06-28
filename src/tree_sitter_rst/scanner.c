@@ -188,8 +188,21 @@ static bool rst_scanner_scan(RSTScanner* scanner)
     return parse_numeric_bullet(scanner);
   }
 
-  if (is_char_bullet(current) && valid_symbols[T_CHAR_BULLET]) {
+  if (is_char_bullet(current)
+      && (valid_symbols[T_CHAR_BULLET]
+          || (current == '-' && valid_symbols[T_OPTION_MARK]))) {
     return parse_char_bullet(scanner);
+  }
+
+  // A DOS/VMS ``/V`` option list marker in a context where the adornment path
+  // is inactive (``/`` is an adornment char, so at top level it is handled via
+  // fallback_adornment instead).
+  if (current == '/' && valid_symbols[T_OPTION_MARK]) {
+    scanner->advance(scanner);  // consume '/'
+    if (parse_option_marker(scanner)) {
+      return true;
+    }
+    return parse_text(scanner, true);
   }
 
   if (current == ':' && (valid_symbols[T_LITERAL_INDENTED_BLOCK_MARK] || valid_symbols[T_LITERAL_QUOTED_BLOCK_MARK])) {

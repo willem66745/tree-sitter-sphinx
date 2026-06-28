@@ -231,6 +231,10 @@
         {
           "type": "SYMBOL",
           "name": "field_list"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "option_list"
         }
       ]
     },
@@ -572,6 +576,45 @@
               },
               "named": true,
               "value": "field_body"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_dedent"
+            }
+          ]
+        }
+      ]
+    },
+    "option_list": {
+      "type": "REPEAT1",
+      "content": {
+        "type": "SYMBOL",
+        "name": "option_list_item"
+      }
+    },
+    "option_list_item": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_option_mark"
+          },
+          "named": true,
+          "value": "option_group"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "body"
+              },
+              "named": true,
+              "value": "description"
             },
             {
               "type": "SYMBOL",
@@ -1707,6 +1750,10 @@
     {
       "type": "SYMBOL",
       "name": "_field_mark_end"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_option_mark"
     },
     {
       "type": "SYMBOL",
