@@ -28,7 +28,6 @@ Known limitations inherited from the upstream grammar:
 
 - [ ] Nested line blocks.
 - [ ] Citation / footnote reference refactor.
-- [ ] Definition list with classifiers separated by a blank line.
 - [ ] Directives/roles nested inside another directive's *content* are not
   re-parsed (the content is an opaque indented text block), so their injections
   and highlights don't fire. Math/code in body contexts (list items, sections,

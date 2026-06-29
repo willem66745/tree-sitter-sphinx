@@ -95,6 +95,7 @@ export default grammar({
     // it either continues a loose list (another item) or ends the list.
     [$.bullet_list],
     [$.enumerated_list],
+    [$.definition_list],
   ],
 
   supertypes: $ => [
@@ -297,8 +298,13 @@ export default grammar({
        is that the definition list can't have a blank line before the definition.
 
     */
-    definition_list: $ => repeat1(
+    definition_list: $ => seq(
       alias($._definition_list_item, $.list_item),
+      repeat(seq(
+        // A blank line between items makes a "loose" list; it stays one list.
+        optional($._blankline),
+        alias($._definition_list_item, $.list_item),
+      )),
     ),
 
     _definition_list_item: $ => seq(

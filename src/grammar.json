@@ -379,16 +379,47 @@
       ]
     },
     "definition_list": {
-      "type": "REPEAT1",
-      "content": {
-        "type": "ALIAS",
-        "content": {
-          "type": "SYMBOL",
-          "name": "_definition_list_item"
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_definition_list_item"
+          },
+          "named": true,
+          "value": "list_item"
         },
-        "named": true,
-        "value": "list_item"
-      }
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_blankline"
+                  },
+                  {
+                    "type": "BLANK"
+                  }
+                ]
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_definition_list_item"
+                },
+                "named": true,
+                "value": "list_item"
+              }
+            ]
+          }
+        }
+      ]
     },
     "_definition_list_item": {
       "type": "SEQ",
@@ -1699,6 +1730,9 @@
     ],
     [
       "enumerated_list"
+    ],
+    [
+      "definition_list"
     ]
   ],
   "precedences": [],

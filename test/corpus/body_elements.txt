@@ -238,6 +238,37 @@ One
         (paragraph)))))
 
 ================================================================================
+Definition list with blank-line-separated items
+================================================================================
+
+term 1
+    Definition 1.
+
+term 2 : classifier
+    Definition 2.
+
+term 3
+    Definition 3.
+
+--------------------------------------------------------------------------------
+
+(document
+  (definition_list
+    (list_item
+      (term)
+      (definition
+        (paragraph)))
+    (list_item
+      (term)
+      (classifier)
+      (definition
+        (paragraph)))
+    (list_item
+      (term)
+      (definition
+        (paragraph)))))
+
+================================================================================
 Field lists
 ================================================================================
 
