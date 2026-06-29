@@ -49,6 +49,8 @@ export default grammar({
 
     // Line blocks
     $._line_block_mark,
+    $._line_block_indent,
+    $._line_block_dedent,
 
     // Block quotes
     $._attribution_mark,
@@ -426,7 +428,21 @@ export default grammar({
     | block
 
     */
-    line_block: $ => repeat1($.line),
+    // The outer line block opens with a normal `line` (its mark). Deeper lines
+    // open a *nested* block: the scanner emits a dedicated line-block
+    // indent/dedent (computed from the content column after `| `, since every
+    // `|` sits at the same leading column and so cannot ride the generic
+    // indentation machinery). The hidden `_nested_line_block` wrapper surfaces
+    // its named `line_block` child, so nested levels appear as `line_block`.
+    line_block: $ => repeat1(choice(
+      $.line,
+      $._nested_line_block,
+    )),
+    _nested_line_block: $ => seq(
+      $._line_block_indent,
+      $.line_block,
+      $._line_block_dedent,
+    ),
     line: $ => seq(
       alias($._line_block_mark, '|'),
       repeat($._line),

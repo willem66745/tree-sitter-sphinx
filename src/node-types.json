@@ -627,6 +627,10 @@
         {
           "type": "line",
           "named": true
+        },
+        {
+          "type": "line_block",
+          "named": true
         }
       ]
     }

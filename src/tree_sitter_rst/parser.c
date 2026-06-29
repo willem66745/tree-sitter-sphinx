@@ -49,7 +49,23 @@ static bool parse_indent(RSTScanner* scanner)
       return true;
     }
 
+    // Close open *nested* line-block levels at a blank line or EOF. The per-line
+    // shared T_DEDENT above always runs first (it is the only thing valid while a
+    // `line` is still open); once the lines have reduced, T_LINE_BLOCK_DEDENT
+    // becomes valid and we unwind the nested levels one per scan until only the
+    // base level remains. A dedent out of a line block with *no* blank line is
+    // handled in rst_scanner_scan (no newline is consumed there).
+    if ((newlines > 1 || scanner->lookahead == CHAR_EOF)
+        && valid_symbols[T_LINE_BLOCK_DEDENT]
+        && scanner->lb_length > 1) {
+      scanner->lb_pop(scanner);
+      lexer->result_symbol = T_LINE_BLOCK_DEDENT;
+      return true;
+    }
+
     if ((newlines > 1 || scanner->lookahead == CHAR_EOF) && valid_symbols[T_BLANKLINE]) {
+      // The blank line ends the line block; drop its (wrapper-less) base level.
+      scanner->lb_length = 0;
       lexer->result_symbol = T_BLANKLINE;
       return true;
     }
@@ -565,6 +581,15 @@ static bool parse_inner_list_element(RSTScanner* scanner, int consumed_chars, en
     }
 
     scanner->push(scanner, indent);
+
+    // The first line of a line block arrives here via the adornment fallback
+    // (a section overline is also possible at this position, so `|` is probed
+    // as an adornment first). Record the base content column so the following
+    // lines, handled by parse_line_block, can detect nesting against it.
+    if (token_type == T_LINE_BLOCK_MARK && scanner->lb_length == 0) {
+      scanner->lb_push(scanner, indent);
+    }
+
     return true;
   }
 
@@ -1216,18 +1241,79 @@ static bool parse_quoted_literal_block(RSTScanner* scanner)
   return true;
 }
 
-static bool parse_line_block_mark(RSTScanner* scanner)
+/// Parse a line-block line, driving nesting off the content column after `| `.
+///
+/// Unlike leading-whitespace indentation, every `|` marker sits at the same
+/// column, so the generic indent machinery cannot express line-block nesting.
+/// Instead we keep a dedicated `lb_stack` of the content column of each open
+/// `line_block` level and emit:
+///   - T_LINE_BLOCK_INDENT  when this line's content is deeper  -> open a level
+///   - T_LINE_BLOCK_DEDENT  when it is shallower                -> close a level
+///   - T_LINE_BLOCK_MARK    when it matches the current level   -> the mark
+/// The indent/dedent signals are zero-width (the token end is pinned before the
+/// `|`), so the `|` is re-lexed on the next scan, exactly like the iterative
+/// dedents in `parse_indent`.
+static bool parse_line_block(RSTScanner* scanner)
 {
   const bool* valid_symbols = scanner->valid_symbols;
+  TSLexer* lexer = scanner->lexer;
 
-  if (scanner->lookahead != '|' || !valid_symbols[T_LINE_BLOCK_MARK]) {
+  // Pin the token end before consuming `|` so INDENT/DEDENT are zero-width.
+  lexer->mark_end(lexer);
+  scanner->advance(scanner);
+
+  // A real line-block mark is `|` followed by a space or the end of line.
+  if (!is_space(scanner->lookahead)) {
     return false;
   }
 
-  scanner->advance(scanner);
+  // Content column = first non-space column after `| ` (get_indent_level
+  // consumes the alignment spaces).
+  int spaces = get_indent_level(scanner);
+  bool empty = is_newline(scanner->lookahead) || scanner->lookahead == CHAR_EOF;
 
-  if (is_space(scanner->lookahead)) {
-    return parse_inner_list_element(scanner, 1, T_LINE_BLOCK_MARK);
+  // The first line of a block establishes its base level (the outer block has
+  // no nested wrapper, so it opens with a plain mark and we record the base
+  // content column on lb_stack for the lines that follow).
+  if (scanner->lb_length == 0) {
+    if (valid_symbols[T_LINE_BLOCK_MARK]) {
+      int base = scanner->back(scanner) + 1 + spaces;
+      lexer->mark_end(lexer);
+      scanner->push(scanner, base);     // shared: per-line, for continuations
+      scanner->lb_push(scanner, base);  // line-block base level
+      lexer->result_symbol = T_LINE_BLOCK_MARK;
+      return true;
+    }
+    return false;
+  }
+
+  // A blank `|` line never nests: it belongs at the block's outermost level.
+  int nest_col = empty ? scanner->lb_stack[0]
+                       : scanner->back(scanner) + 1 + spaces;
+  int top = scanner->lb_back(scanner);
+
+  // Deeper than the current level -> open a nested line_block.
+  if (nest_col > top && valid_symbols[T_LINE_BLOCK_INDENT]) {
+    scanner->lb_push(scanner, nest_col);
+    lexer->result_symbol = T_LINE_BLOCK_INDENT;
+    return true;
+  }
+
+  // Shallower -> close one level (emitted one per scan until levels match).
+  if (nest_col < top && valid_symbols[T_LINE_BLOCK_DEDENT]) {
+    scanner->lb_pop(scanner);
+    lexer->result_symbol = T_LINE_BLOCK_DEDENT;
+    return true;
+  }
+
+  // Same level -> the mark itself. The token spans `| ` plus any alignment
+  // spaces; the alias is anonymous, so the parse tree is unaffected. The shared
+  // indent stack records the content column for continuation-line detection.
+  if (nest_col == top && valid_symbols[T_LINE_BLOCK_MARK]) {
+    lexer->mark_end(lexer);
+    scanner->push(scanner, nest_col);
+    lexer->result_symbol = T_LINE_BLOCK_MARK;
+    return true;
   }
 
   return false;

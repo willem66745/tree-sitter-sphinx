@@ -26,7 +26,6 @@ Phase 2 — close grammar gaps
 
 Known limitations inherited from the upstream grammar:
 
-- [ ] Nested line blocks.
 - [ ] Citation / footnote reference refactor.
 - [ ] Directives/roles nested inside another directive's *content* are not
   re-parsed (the content is an opaque indented text block), so their injections

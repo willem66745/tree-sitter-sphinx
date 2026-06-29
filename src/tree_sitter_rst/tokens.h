@@ -30,6 +30,8 @@ enum TokenType {
 
   // Line blocks
   T_LINE_BLOCK_MARK,
+  T_LINE_BLOCK_INDENT,
+  T_LINE_BLOCK_DEDENT,
 
   // Block quotes
   T_ATTRIBUTION_MARK,

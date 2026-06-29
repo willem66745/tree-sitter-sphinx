@@ -24,6 +24,13 @@ static RSTScanner* new_rst_scanner()
   scanner->pop = rst_scanner_pop;
   scanner->back = rst_scanner_back;
 
+  scanner->lb_stack = malloc(sizeof(int) * RST_SCANNER_STACK_MAX_CAPACITY);
+  scanner->lb_length = 0;
+
+  scanner->lb_push = rst_scanner_lb_push;
+  scanner->lb_pop = rst_scanner_lb_pop;
+  scanner->lb_back = rst_scanner_lb_back;
+
   scanner->serialize = rst_scanner_serialize;
   scanner->deserialize = rst_scanner_deserialize;
   scanner->scan = rst_scanner_scan;
@@ -34,6 +41,7 @@ static RSTScanner* new_rst_scanner()
 static void destroy_rst_scanner(RSTScanner* scanner)
 {
   free(scanner->indent_stack);
+  free(scanner->lb_stack);
   free(scanner);
 }
 
@@ -81,24 +89,78 @@ static int rst_scanner_back(const RSTScanner* scanner)
   return scanner->indent_stack[scanner->length - 1];
 }
 
+static void rst_scanner_lb_push(RSTScanner* scanner, int value)
+{
+  if (scanner->lb_length >= RST_SCANNER_STACK_MAX_CAPACITY) {
+    return;
+  }
+  scanner->lb_stack[scanner->lb_length++] = value;
+}
+
+static int rst_scanner_lb_pop(RSTScanner* scanner)
+{
+  if (scanner->lb_length <= 0) {
+    return 0;
+  }
+  return scanner->lb_stack[--scanner->lb_length];
+}
+
+static int rst_scanner_lb_back(const RSTScanner* scanner)
+{
+  if (scanner->lb_length <= 0) {
+    return 0;
+  }
+  return scanner->lb_stack[scanner->lb_length - 1];
+}
+
+// Layout: [uint32 indent_count][indent ints...][lb ints...]. The header lets
+// deserialize split the two stacks; the line-block tail is whatever remains.
 static unsigned rst_scanner_serialize(RSTScanner* scanner, char* buffer)
 {
-  unsigned bytes = scanner->length * sizeof(int);
-  if (bytes > TREE_SITTER_SERIALIZATION_BUFFER_SIZE) {
-    bytes = TREE_SITTER_SERIALIZATION_BUFFER_SIZE;
+  unsigned header = sizeof(uint32_t);
+  unsigned indent_bytes = scanner->length * sizeof(int);
+  unsigned lb_bytes = scanner->lb_length * sizeof(int);
+
+  // Drop the line-block tail first, then the indent tail, if we run out of room.
+  if (header + indent_bytes + lb_bytes > TREE_SITTER_SERIALIZATION_BUFFER_SIZE) {
+    lb_bytes = 0;
   }
-  memcpy(buffer, scanner->indent_stack, bytes);
-  return bytes;
+  if (header + indent_bytes + lb_bytes > TREE_SITTER_SERIALIZATION_BUFFER_SIZE) {
+    indent_bytes = TREE_SITTER_SERIALIZATION_BUFFER_SIZE - header;
+    indent_bytes -= indent_bytes % sizeof(int);
+  }
+
+  uint32_t indent_count = indent_bytes / sizeof(int);
+  unsigned offset = 0;
+  memcpy(buffer + offset, &indent_count, header);
+  offset += header;
+  memcpy(buffer + offset, scanner->indent_stack, indent_bytes);
+  offset += indent_bytes;
+  memcpy(buffer + offset, scanner->lb_stack, lb_bytes);
+  offset += lb_bytes;
+  return offset;
 }
 
 static void rst_scanner_deserialize(RSTScanner* scanner, const char* buffer, unsigned length)
 {
-  if (buffer != NULL && length > 0) {
-    memcpy(scanner->indent_stack, buffer, length);
-    scanner->length = length / sizeof(int);
-  } else {
-    scanner->length = 0;
+  scanner->length = 0;
+  scanner->lb_length = 0;
+
+  if (buffer == NULL || length < sizeof(uint32_t)) {
+    return;
   }
+
+  unsigned header = sizeof(uint32_t);
+  uint32_t indent_count = 0;
+  memcpy(&indent_count, buffer, header);
+
+  unsigned indent_bytes = indent_count * sizeof(int);
+  memcpy(scanner->indent_stack, buffer + header, indent_bytes);
+  scanner->length = indent_count;
+
+  unsigned lb_bytes = length - header - indent_bytes;
+  memcpy(scanner->lb_stack, buffer + header + indent_bytes, lb_bytes);
+  scanner->lb_length = lb_bytes / sizeof(int);
 }
 
 static bool rst_scanner_scan(RSTScanner* scanner)
@@ -116,6 +178,25 @@ static bool rst_scanner_scan(RSTScanner* scanner)
       return parse_text(scanner, true);
     }
     return false;
+  }
+
+  // A line block can end at a line that is neither blank nor a `|` line — a
+  // dedent out of the block with no blank line between (e.g. an unindented
+  // paragraph right after). No newline is consumed here, so parse_indent never
+  // runs; close the still-open levels before the content is lexed. A dedent-out
+  // line sits at a column below the block's base content column, while in-block
+  // content sits at or beyond it, so the column comparison distinguishes them.
+  if (scanner->lb_length > 0 && current != '|' && !is_space(current)
+      && lexer->get_column(lexer) < (uint32_t)scanner->lb_stack[0]) {
+    // Nested levels carry a grammar wrapper, closed one per scan...
+    if (scanner->lb_length > 1 && valid_symbols[T_LINE_BLOCK_DEDENT]) {
+      lexer->mark_end(lexer);
+      scanner->lb_pop(scanner);
+      lexer->result_symbol = T_LINE_BLOCK_DEDENT;
+      return true;
+    }
+    // ...then drop the (wrapper-less) base level; fall through to normal lexing.
+    scanner->lb_length = 0;
   }
 
   if (is_adornment_char(current)
@@ -157,8 +238,11 @@ static bool rst_scanner_scan(RSTScanner* scanner)
     return parse_substitution_mark(scanner);
   }
 
-  if (current == '|' && valid_symbols[T_LINE_BLOCK_MARK]) {
-    return parse_line_block_mark(scanner);
+  if (current == '|'
+      && (valid_symbols[T_LINE_BLOCK_MARK]
+          || valid_symbols[T_LINE_BLOCK_INDENT]
+          || valid_symbols[T_LINE_BLOCK_DEDENT])) {
+    return parse_line_block(scanner);
   }
 
   if (current == '>' && valid_symbols[T_DOCTEST_BLOCK_MARK]) {

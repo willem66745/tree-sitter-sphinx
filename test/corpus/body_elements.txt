@@ -572,21 +572,120 @@ And finally, an empty one:
     (line)
     (line)
     (line)
-    (line
-      (strong))
+    (line_block
+      (line
+        (strong)))
     (line)
-    (line
-      (emphasis))
+    (line_block
+      (line
+        (emphasis)))
     (line)
     (line)
-    (line)
-    (line)
-    (line)
+    (line_block
+      (line)
+      (line_block
+        (line)
+        (line_block
+          (line))))
     (line)
     (line))
   (paragraph)
   (line_block
     (line)))
+
+================================================================================
+Nested line blocks
+================================================================================
+
+| level 0
+|   level 1
+|   level 1
+| level 0
+
+A three-level block:
+
+| a
+|   b
+|     c
+
+Dedent back to the outer level:
+
+| a
+|   b
+| c
+
+Multiple nested blocks in one outer block:
+
+| a
+|   b
+| c
+|   d
+| e
+
+A blank line settles at the outer level:
+
+| a
+|   b
+|
+| c
+
+--------------------------------------------------------------------------------
+
+(document
+  (line_block
+    (line)
+    (line_block
+      (line)
+      (line))
+    (line))
+  (paragraph)
+  (line_block
+    (line)
+    (line_block
+      (line)
+      (line_block
+        (line))))
+  (paragraph)
+  (line_block
+    (line)
+    (line_block
+      (line))
+    (line))
+  (paragraph)
+  (line_block
+    (line)
+    (line_block
+      (line))
+    (line)
+    (line_block
+      (line))
+    (line))
+  (paragraph)
+  (line_block
+    (line)
+    (line_block
+      (line))
+    (line)
+    (line)))
+
+================================================================================
+Line block nested in a block quote
+================================================================================
+
+Quote:
+
+    | a
+    |   b
+
+--------------------------------------------------------------------------------
+
+(document
+  (paragraph)
+  (block_quote
+    (line_block
+      (line)
+      (line_block
+        (line)))))
 
 ================================================================================
 Block quotes

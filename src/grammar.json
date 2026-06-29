@@ -747,9 +747,35 @@
     "line_block": {
       "type": "REPEAT1",
       "content": {
-        "type": "SYMBOL",
-        "name": "line"
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "line"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_nested_line_block"
+          }
+        ]
       }
+    },
+    "_nested_line_block": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_line_block_indent"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "line_block"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_line_block_dedent"
+        }
+      ]
     },
     "line": {
       "type": "SEQ",
@@ -1804,6 +1830,14 @@
     {
       "type": "SYMBOL",
       "name": "_line_block_mark"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_line_block_indent"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_line_block_dedent"
     },
     {
       "type": "SYMBOL",
